@@ -167,7 +167,7 @@ canvas.click{cursor:pointer}
 <header class="hero">
   <p class="kicker">기초 · 확률과 근사 · Metropolis &amp; Ulam 1949</p>
   <h1>몬테카를로 근사 — 계산하는 대신 뽑아서 평균 내기</h1>
-  <p class="sub">몬테카를로 근사는 <strong>계산할 수 없는 평균(기댓값)을, 무작위로 뽑은 표본의 평균으로 대신하는 방법</strong>입니다. 미니배치 SGD, 벤치마크 점수, VAE, 확산 모델, 강화학습의 정책 기울기, 바둑 AI의 롤아웃이 모두 이 방법을 씁니다. 이 페이지는 원주율을 다트로 재는 데서 시작해서, 오차가 왜 \(1/\sqrt N\)으로만 줄어드는지, 그런데도 왜 고차원에서는 이 방법밖에 남지 않는지, 어떤 문제에서 잘 안 되는지를 브라우저에서 직접 돌려 봅니다. 마지막에는 <strong>몬테카를로 롤아웃</strong>이 이 근사와 어떤 관계인지 정리합니다.</p>
+  <p class="sub">몬테카를로 근사는 <strong>계산할 수 없는 평균(기댓값)을, 무작위로 뽑은 표본의 평균으로 대신하는 방법</strong>입니다. 미니배치 SGD, 벤치마크 점수, VAE, 확산 모델, 강화학습의 정책 기울기, 바둑 AI의 롤아웃이 모두 이 방법을 씁니다. 두 분포의 차이를 재는 KL 발산을 “표본으로 추정한다”고 할 때의 추정도 이것입니다. 이 페이지는 원주율을 다트로 재는 데서 시작해서, 오차가 왜 \(1/\sqrt N\)으로만 줄어드는지, 그런데도 왜 고차원에서는 이 방법밖에 남지 않는지, 어떤 문제에서 잘 안 되는지를 브라우저에서 직접 돌려 봅니다. 마지막에는 <strong>몬테카를로 롤아웃</strong>이 이 근사와 어떤 관계인지 정리합니다.</p>
 </header>
 
 <div class="key"><span class="lbl">핵심 메시지</span>
@@ -182,10 +182,11 @@ canvas.click{cursor:pointer}
     <li><a href="#s3">오차는 1/√N으로 줄어든다</a></li>
     <li><a href="#s4">차원이 늘어도 식은 그대로다</a></li>
     <li><a href="#s5">σ가 크면: 희귀 사건과 중요도 표본추출</a></li>
-    <li><a href="#s6">AI 안의 몬테카를로 근사</a></li>
-    <li><a href="#s7">몬테카를로 롤아웃은 어떤 관계인가</a></li>
-    <li><a href="#s8">한 장 정리</a></li>
-    <li><a href="#s9">확인 퀴즈</a></li>
+    <li><a href="#s6">KL 발산도 기댓값이다</a></li>
+    <li><a href="#s7">AI 안의 몬테카를로 근사</a></li>
+    <li><a href="#s8">몬테카를로 롤아웃은 어떤 관계인가</a></li>
+    <li><a href="#s9">한 장 정리</a></li>
+    <li><a href="#s10">확인 퀴즈</a></li>
   </ol>
 </nav>
 
@@ -207,7 +208,7 @@ canvas.click{cursor:pointer}
   </tbody>
 </table></div>
 <p>이런 합과 적분은 식으로는 쓸 수 있지만 값은 구할 수 없습니다. 몬테카를로 근사는 이 상황에서 쓰는 방법입니다. 모든 경우를 더하지 않고 <strong>몇 개만 뽑아서</strong> 평균을 냅니다.</p>
-<div class="note">이 방법은 1940년대 로스앨러모스에서 나왔습니다. 스타니스와프 울람은 1946년 병으로 쉬면서 카드 솔리테어를 하다가, 52장으로 벌인 판이 성공할 확률을 조합 계산으로 구하려 했습니다. 잘 되지 않자 그는 차라리 백 번쯤 직접 해 보고 성공한 판을 세는 편이 실용적이지 않을까 하고 생각했다고 회고했습니다(Eckhardt, 1987). 이 생각이 폰 노이만과 함께 중성자 확산 계산으로 이어졌고, 메트로폴리스가 카지노로 이름난 도시의 이름을 붙였습니다. 처음부터 “끝까지 해 보고 센다”는 발상이었다는 점은 7절의 롤아웃과 그대로 이어집니다.</div>
+<div class="note">이 방법은 1940년대 로스앨러모스에서 나왔습니다. 스타니스와프 울람은 1946년 병으로 쉬면서 카드 솔리테어를 하다가, 52장으로 벌인 판이 성공할 확률을 조합 계산으로 구하려 했습니다. 잘 되지 않자 그는 차라리 백 번쯤 직접 해 보고 성공한 판을 세는 편이 실용적이지 않을까 하고 생각했다고 회고했습니다(Eckhardt, 1987). 이 생각이 폰 노이만과 함께 중성자 확산 계산으로 이어졌고, 메트로폴리스가 카지노로 이름난 도시의 이름을 붙였습니다. 처음부터 “끝까지 해 보고 센다”는 발상이었다는 점은 8절의 롤아웃과 그대로 이어집니다.</div>
 
 <!-- ───────── 2 ───────── -->
 <h2 id="s2">2. 뽑아서 평균 내기</h2>
@@ -304,24 +305,58 @@ canvas.click{cursor:pointer}
 <div class="note">분산을 줄이는 방법은 이 밖에도 있습니다. 평균이 알려진 값을 빼 주는 <strong>기준선(제어 변량)</strong>은 강화학습의 정책 기울기에서 늘 쓰이고, <a href="https://dev-jonghoonpark.github.io/how-rlhf-works/">How RLHF Works</a> 3절에서 켜고 꺼 볼 수 있습니다. 한편 \(p\)에서 직접 뽑을 수 없을 때는 조금씩 움직이며 \(p\)를 따라가는 표본열을 만드는 MCMC를 쓰는데, 이때는 표본이 독립이 아니어서 3절의 식을 그대로 쓸 수 없습니다. 이 페이지는 독립 표본까지만 다룹니다.</div>
 
 <!-- ───────── 6 ───────── -->
-<h2 id="s6">6. AI 안의 몬테카를로 근사</h2>
+<h2 id="s6">6. KL 발산도 기댓값이다</h2>
+<p>몬테카를로 근사라는 말을 KL 발산을 다루는 자리에서 처음 만나는 경우가 많습니다. KL 발산의 정의가 그대로 기댓값이기 때문입니다.</p>
+<div class="eq">
+  $D_{\mathrm{KL}}(q\,\|\,p) = \int q(z)\log\frac{q(z)}{p(z)}\,dz = \mathbb E_{z\sim q}\big[\log q(z) - \log p(z)\big] ;\approx; \frac1N\sum_{i=1}^N\big[\log q(z_i) - \log p(z_i)\big],\quad z_i\sim q$
+  <span class="note">2절의 식에서 뽑는 분포가 \(q\), 값이 \(f(z) = \log q(z) - \log p(z)\)인 경우입니다. \(q\)에서 <strong>뽑을 수 있어야</strong> 하고, 뽑힌 점에서 두 분포의 <strong>로그 밀도를 계산할 수 있어야</strong> 합니다.</span>
+</div>
+<p>두 분포가 모두 가우시안이면 이 적분은 식으로 풀립니다. \(q = \mathcal N(m, s^2)\), \(p = \mathcal N(0, 1)\)일 때 \(D_{\mathrm{KL}}(q\|p) = \tfrac12(s^2 + m^2 - 1) - \ln s\)입니다. VAE가 KL 항을 표본 없이 계산하는 것이 이 식 덕분입니다(Kingma &amp; Welling, 부록 B). 그러나 한쪽이 정규화 흐름으로 휜 분포이거나, 신경망이 내는 응답 분포이거나, 혼합 분포이면 닫힌 식이 없습니다. 그때는 뽑아서 평균을 냅니다. 아래 데모는 정답을 아는 가우시안 쌍으로 추정이 어떻게 움직이는지 봅니다.</p>
+
+<div class="demo">
+  <h4>데모 5 · 표본으로 KL 재기</h4>
+  <p class="cap">왼쪽은 p = N(0, 1)과 q = N(m, s²), 그리고 q에서 뽑은 표본(아래 눈금, 300개까지)입니다. 오른쪽은 표본마다 계산한 log q(z) − log p(z)의 히스토그램입니다. 이 값들의 평균이 KL의 추정값입니다.</p>
+  <div class="split">
+    <div><h5>두 분포와 q에서 뽑은 표본</h5><canvas id="d7a" height="220"></canvas></div>
+    <div><h5>표본별 log q(z) − log p(z)</h5><canvas id="d7b" height="220"></canvas></div>
+  </div>
+  <div class="ctrls">
+    <div class="ctrl"><label>q의 평균 m <b id="d7mv"></b></label><input type="range" id="d7m" min="-3" max="3" step="0.1" value="1"></div>
+    <div class="ctrl"><label>q의 표준편차 s <b id="d7sv"></b></label><input type="range" id="d7s" min="0.3" max="2.5" step="0.05" value="0.7"></div>
+    <div class="ctrl"><label>표본 수 N <b id="d7nv"></b></label><input type="range" id="d7n" min="1" max="4" step="0.5" value="2"></div>
+  </div>
+  <div class="btns"><button type="button" id="d7re">다시 뽑기</button><button type="button" id="d7near">두 분포를 가깝게 (m = 0.2, s = 1)</button></div>
+  <div class="legend"><span><i style="background:var(--s2)"></i>p, 그리고 정확한 KL(닫힌 식)</span><span><i style="background:var(--s1)"></i>q, 그리고 표본 평균(추정값)</span></div>
+  <div class="readout" id="d7out"></div>
+</div>
+<p>“다시 뽑기”를 누르면 추정값이 정확한 값 주위에서 흔들리고, 흔들리는 폭은 표준오차와 맞습니다. N을 100배로 올리면 폭이 1/10이 됩니다. 3절과 같은 이야기입니다. KL에서 따로 알아 둘 것은 세 가지입니다.</p>
+<ul>
+  <li><strong>표본 하나의 값은 음수일 수 있습니다.</strong> KL은 0 이상이지만 그것은 평균의 성질입니다. 두 분포를 가깝게 두면(m = 0.2, s = 1) 정확한 KL은 0.02인데 표본의 절반 가까이가 음수이고, N이 작으면 추정값 자체가 음수로 나오기도 합니다. 버그가 아니고 표본 오차입니다.</li>
+  <li><strong>방향이 뽑는 쪽을 정합니다.</strong> \(D_{\mathrm{KL}}(q\|p)\)는 \(q\)에서 뽑고, \(D_{\mathrm{KL}}(p\|q)\)는 \(p\)에서 뽑아야 합니다. 두 값은 다릅니다(데모의 “반대 방향” 수치). 변분 추론과 RLHF가 \(D_{\mathrm{KL}}(q\|p)\) 쪽을 쓰는 실용적인 이유가 여기에 있습니다. 표본을 뽑을 수 있는 쪽이 자기 모델 \(q\)이기 때문입니다.</li>
+  <li><strong>밀도를 계산할 수 있어야 합니다.</strong> 표본만 나오고 \(\log q\)나 \(\log p\)를 계산할 수 없는 분포(GAN의 생성기 등)에는 이 추정을 바로 쓸 수 없습니다.</li>
+</ul>
+<p>이 추정이 실제로 쓰이는 자리는 다음과 같습니다. RLHF의 KL 벌점은 정책에서 뽑은 응답마다 \(\beta\log(\pi/\pi_{\text{SFT}})\)를 보상에서 빼는데, 이것을 표본에 대해 평균하면 \(\beta\cdot D_{\mathrm{KL}}(\pi\|\pi_{\text{SFT}})\)의 몬테카를로 추정입니다(<a href="https://dev-jonghoonpark.github.io/how-rlhf-works/">How RLHF Works</a> 7절). 사전분포에 흐름을 건 VAE는 KL 항의 닫힌 식이 없어 표본으로 계산합니다(<a href="https://dev-jonghoonpark.github.io/how-vlae-works/">How VLAE Works</a>). ELBO 전체도 \(\mathbb E_q[\log p(x, z) - \log q(z)]\)라는 기댓값 하나로 보고 통째로 표본 추정할 수 있습니다(<a href="https://dev-jonghoonpark.github.io/how-variational-inference-works/">How Variational Inference Works</a>).</p>
+
+<!-- ───────── 7 ───────── -->
+<h2 id="s7">7. AI 안의 몬테카를로 근사</h2>
 <p>딥러닝에서 “몬테카를로”라는 말이 붙지 않은 곳에도 같은 근사가 있습니다. 식에 \(\mathbb E\)가 있고 코드에 “몇 개 뽑아서 평균”이 있으면 몬테카를로 근사입니다.</p>
 <div class="tw"><table class="map">
   <thead><tr><th>어디서</th><th>계산할 수 없는 기댓값</th><th>대신 뽑는 것</th><th>더 보기</th></tr></thead>
   <tbody>
   <tr><td>미니배치 SGD</td><td>학습 데이터 전체에 대한 평균 기울기</td><td>샘플 B개. 기울기 잡음이 \(1/\sqrt B\)로 줄어듭니다</td><td><a href="https://dev-jonghoonpark.github.io/how-sgd-works/">How SGD Works</a></td></tr>
-  <tr><td>테스트 정확도·벤치마크</td><td>나올 수 있는 모든 문제에 대한 정답률</td><td>문항 N개. 아래 데모 5</td><td></td></tr>
+  <tr><td>테스트 정확도·벤치마크</td><td>나올 수 있는 모든 문제에 대한 정답률</td><td>문항 N개. 아래 데모 6</td><td></td></tr>
   <tr><td>VAE·변분 추론</td><td>\(\mathbb E_{z\sim q}[\log p(x\mid z)]\)</td><td>\(z\) 한 개(Kingma &amp; Welling은 데이터마다 L = 1)</td><td><a href="https://dev-jonghoonpark.github.io/how-variational-inference-works/">How Variational Inference Works</a></td></tr>
+  <tr><td>KL 발산(RLHF의 KL 벌점, 흐름 사전분포)</td><td>\(\mathbb E_{z\sim q}[\log q(z) - \log p(z)]\)</td><td>\(q\)에서 뽑은 표본. 6절</td><td><a href="https://dev-jonghoonpark.github.io/how-rlhf-works/">How RLHF Works</a></td></tr>
   <tr><td>확산 모델 학습</td><td>모든 시점 \(t\)와 모든 노이즈 \(\epsilon\)에 대한 손실 평균</td><td>스텝마다 \(t\)와 \(\epsilon\) 하나씩</td><td><a href="https://dev-jonghoonpark.github.io/how-ddpm-works/">How DDPM Works</a></td></tr>
   <tr><td>정책 기울기(REINFORCE, PPO)</td><td>\(\mathbb E_{y\sim\pi}[\,r(y)\,\nabla\log\pi(y)\,]\)</td><td>정책에서 뽑은 응답이나 궤적</td><td><a href="https://dev-jonghoonpark.github.io/how-rlhf-works/">How RLHF Works</a></td></tr>
   <tr><td>다수결(self-consistency)</td><td>모델이 낼 답의 분포에서 가장 흔한 답</td><td>답 k개를 뽑아 투표</td><td><a href="https://dev-jonghoonpark.github.io/how-o1-works/">How o1 Works</a></td></tr>
-  <tr><td>몬테카를로 롤아웃</td><td>이 국면에서 끝까지 두었을 때 결과의 기댓값</td><td>끝까지 둔 대국 한 판</td><td>7절</td></tr>
+  <tr><td>몬테카를로 롤아웃</td><td>이 국면에서 끝까지 두었을 때 결과의 기댓값</td><td>끝까지 둔 대국 한 판</td><td>8절</td></tr>
   </tbody>
 </table></div>
 <p>표본 수가 1인 경우가 많다는 점이 눈에 띕니다. 한 스텝의 추정은 잡음이 크지만 불편이고, 학습이 수많은 스텝에 걸쳐 그 잡음을 평균해 주기 때문에 통합니다. 반대로 <strong>평가</strong>에서는 평균해 줄 다음 스텝이 없으므로 \(N\)이 곧 결론의 신뢰도입니다.</p>
 
 <div class="demo">
-  <h4>데모 5 · 벤치마크 점수의 오차 범위</h4>
+  <h4>데모 6 · 벤치마크 점수의 오차 범위</h4>
   <p class="cap">문항 N개짜리 벤치마크의 정답률은 문항마다 맞으면 1, 틀리면 0인 값의 표본 평균입니다. 표준오차는 \(\sqrt{a(1-a)/N}\)이고, 막대는 95% 구간(±1.96 표준오차)입니다. 두 모델이 서로 다른 문항으로 평가되었다고 보고 계산합니다.</p>
   <div class="ctrls">
     <div class="ctrl"><label>문항 수 N <b id="d6nv"></b></label><input type="range" id="d6n" min="1.7" max="4.3" step="0.02" value="2.7"></div>
@@ -335,7 +370,7 @@ canvas.click{cursor:pointer}
 <p>500문항에서 82%와 80%는 구분되지 않습니다. 각 점수의 95% 구간이 ±3.4%p쯤이기 때문입니다. 이 2%p 차이를 가려내려면 약 3,000문항이 필요합니다. 두 모델을 <strong>같은 문항</strong>으로 평가했다면 문항별로 짝을 지어 비교할 수 있고, 두 모델이 같은 문항에서 함께 맞히고 함께 틀리는 만큼 차이의 분산이 줄어서 이 계산보다 적은 문항으로도 구분됩니다.</p>
 
 <!-- ───────── 7 ───────── -->
-<h2 id="s7">7. 몬테카를로 롤아웃은 어떤 관계인가</h2>
+<h2 id="s8">8. 몬테카를로 롤아웃은 어떤 관계인가</h2>
 <p>몬테카를로 롤아웃은 몬테카를로 근사와 다른 방법이 아닙니다. <strong>몬테카를로 근사를 “국면의 가치”라는 기댓값에 적용한 것</strong>입니다. 2절의 식에 넣을 것만 정하면 됩니다.</p>
 <div class="tw"><table class="map">
   <thead><tr><th>몬테카를로 근사</th><th>몬테카를로 롤아웃</th></tr></thead>
@@ -350,7 +385,7 @@ canvas.click{cursor:pointer}
 <p>그러니 3절의 내용이 그대로 적용됩니다. 롤아웃 평균은 판 수를 늘리면 \(1/\sqrt N\)으로 수렴합니다. 문제는 <strong>무엇으로</strong> 수렴하느냐입니다. 틱택토는 작아서 모든 경우를 다 셀 수 있으므로 두 가지 값을 정확히 구해 놓고 비교할 수 있습니다.</p>
 
 <div class="demo">
-  <h4>데모 6 · 틱택토 롤아웃: N을 늘리면 어디로 가는가</h4>
+  <h4>데모 7 · 틱택토 롤아웃: N을 늘리면 어디로 가는가</h4>
   <p class="cap">국면을 고르고 롤아웃을 돌립니다. 롤아웃 한 판은 그 국면에서 양쪽이 빈칸 중 하나를 고르게 뽑아 끝까지 둔 것입니다. 왼쪽 판의 흐린 돌과 숫자는 방금 한 롤아웃의 수순입니다. 값은 X의 입장(X 승 +1, 무승부 0, O 승 −1)입니다.</p>
   <div class="btns"><button type="button" data-d5p="0" aria-pressed="true">빈 판</button><button type="button" data-d5p="1" aria-pressed="false">X가 잘 두면 이기는 판</button><button type="button" data-d5p="2" aria-pressed="false">O가 한 수로 이기는 판</button></div>
   <div class="split">
@@ -371,7 +406,7 @@ canvas.click{cursor:pointer}
 <p>바둑 AI의 역사는 이 편향을 줄여 온 과정으로 읽을 수 있습니다. 순수 무작위 롤아웃에서 출발해, 탐색 트리가 유망한 수를 더 자주 고르도록 하고(MCTS), 롤아웃 정책을 사람 기보로 학습시켰습니다. AlphaGo(2016)는 리프 국면의 가치를 롤아웃 결과와 가치망 출력의 반반 평균으로 매겼고, AlphaGo Zero(2017)는 롤아웃을 아예 빼고 가치망만 씁니다. 표본을 뽑아 평균하는 대신 평균을 예측하는 함수를 학습한 것입니다. 그래서 AlphaGo Zero의 MCTS에는 이름에 몬테카를로가 남아 있지만 끝까지 두어 보는 무작위 대국은 없습니다. 자세한 내용은 <a href="https://dev-jonghoonpark.github.io/how-alphago-zero-works/rollout.html">몬테카를로 롤아웃</a> 보충 자료와 <a href="https://dev-jonghoonpark.github.io/how-alphago-works/">How AlphaGo Works</a>에 있습니다.</p>
 
 <!-- ───────── 8 ───────── -->
-<h2 id="s8">8. 한 장 정리</h2>
+<h2 id="s9">9. 한 장 정리</h2>
 <div class="tw"><table>
   <thead><tr><th>질문</th><th>답</th></tr></thead>
   <tbody>
@@ -381,13 +416,14 @@ canvas.click{cursor:pointer}
   <tr><td>왜 쓰나</td><td>오차 식에 차원이 없다. 격자는 축당 \(N^{1/d}\)개밖에 놓지 못한다</td></tr>
   <tr><td>무엇이 약점인가</td><td>느리다(정확도 한 자리에 표본 100배). \(\sigma\)가 크면, 특히 드문 사건에서는 더 느리다</td></tr>
   <tr><td>σ를 줄이려면</td><td>중요도 표본추출, 기준선(제어 변량) 같은 분산 감소 기법</td></tr>
+  <tr><td>KL 발산을 잴 때</td><td>\(q\)에서 뽑아 \(\log q - \log p\)를 평균한다. 닫힌 식이 있으면 그것을 쓴다</td></tr>
   <tr><td>N으로 해결되지 않는 것</td><td>편향. 다른 분포에서 뽑았다면 그 분포의 기댓값으로 수렴한다</td></tr>
   <tr><td>롤아웃과의 관계</td><td>롤아웃은 \(x\) = 대국 한 판, \(p\) = 롤아웃 정책, \(f\) = 승패로 둔 몬테카를로 근사</td></tr>
   </tbody>
 </table></div>
 
 <!-- ───────── 9 ───────── -->
-<h2 id="s9">9. 확인 퀴즈</h2>
+<h2 id="s10">10. 확인 퀴즈</h2>
 <div id="quiz"></div>
 <p class="quiz-score" id="quizScore"></p>
 
@@ -434,7 +470,12 @@ function mcBall(d,n,r){var c=0;for(var k=0;k<n;k++){var s=0;for(var i=0;i<d;i++)
 /* 데모 4: P(Z > t). q = N(mu,1)에서 뽑고 p/q = exp(-mu x + mu^2/2)로 가중 */
 function isRun(t,mu,N,r){var s=0;for(var i=0;i<N;i++){var x=mu+gauss(r);if(x>t)s+=Math.exp(-mu*x+mu*mu/2);}return s/N;}
 function isRelSd(t,mu){var p=Qn(t),m2=Math.exp(mu*mu)*Qn(t+mu);return Math.sqrt(Math.max(0,m2-p*p))/p;}   /* 표본 1개의 상대 표준편차 */
-/* 데모 6: 틱택토. 값은 X 입장 */
+/* 데모 5: KL(q‖p), q = N(m, s²), p = N(0,1) */
+function klExact(m,s){return 0.5*(s*s+m*m-1)-Math.log(s);}
+function klRev(m,s){return Math.log(s)+(1+m*m)/(2*s*s)-0.5;}
+function klSample(m,s,N,r){var z=[],v=[],sum=0,neg=0,i;for(i=0;i<N;i++){var x=m+s*gauss(r),lr=-Math.log(s)-(x-m)*(x-m)/(2*s*s)+x*x/2;z.push(x);v.push(lr);sum+=lr;if(lr<0)neg++;}
+  var mean=sum/N,ss=0;for(i=0;i<N;i++)ss+=(v[i]-mean)*(v[i]-mean);return {z:z,v:v,mean:mean,se:N>1?Math.sqrt(ss/(N-1)/N):NaN,neg:neg/N};}
+/* 데모 7: 틱택토. 값은 X 입장 */
 var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function tWin(b){for(var k=0;k<8;k++){var l=LINES[k];if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]];}return 0;}
 function tTurn(b){var x=0,o=0;for(var i=0;i<9;i++){if(b[i]===1)x++;else if(b[i]===2)o++;}return x===o?1:2;}
@@ -445,7 +486,7 @@ function tRollout(b0,r){var b=b0.slice(),seq=[],w;while(!(w=tWin(b))){var mv=[];
   return {b:b,seq:seq,w:w,v:tVal(w)};}
 function tParse(s){return s.split('').map(function(c){return c==='X'?1:c==='O'?2:0;});}
 var PRESETS=['.........','XXO...O..','XXO.XO...'].map(function(s){var b=tParse(s),e=tExact(b);return {b:b,turn:tTurn(b),r:e.r,m:e.m};});
-if(typeof module!=='undefined')module.exports={rng:rng,gauss:gauss,Qn:Qn,TARGETS:TARGETS,d2Compute:d2Compute,ballFrac:ballFrac,gridBall:gridBall,mcBall:mcBall,isRun:isRun,isRelSd:isRelSd,tExact:tExact,tRollout:tRollout,tParse:tParse,PRESETS:PRESETS};
+if(typeof module!=='undefined')module.exports={rng:rng,gauss:gauss,Qn:Qn,TARGETS:TARGETS,d2Compute:d2Compute,ballFrac:ballFrac,gridBall:gridBall,mcBall:mcBall,isRun:isRun,isRelSd:isRelSd,klExact:klExact,klRev:klRev,klSample:klSample,tExact:tExact,tRollout:tRollout,tParse:tParse,PRESETS:PRESETS};
 /*DOM*/
 var $=function(s){return document.querySelector(s);};
 var cssCache={};
@@ -585,7 +626,38 @@ var d4In=onFrame(d4Run);
 $('#d4eq').addEventListener('click',function(){$('#d4m').value=$('#d4t').value;d4Run();});
 $('#d4re').addEventListener('click',function(){d4.seed++;d4Run();});
 
-/* ══════ 데모 5 · 벤치마크 오차 범위 ══════ */
+/* ══════ 데모 5 · 표본으로 KL 재기 ══════ */
+var d7={seed:71,res:null};
+function d7Run(){var m=+$('#d7m').value,s=+$('#d7s').value,N=Math.round(Math.pow(10,+$('#d7n').value));
+  d7.res=klSample(m,s,N,rng(d7.seed));d7.res.m=m;d7.res.s=s;d7.res.N=N;drawD7();}
+function drawD7(){var S=d7.res;if(!S)return;
+  $('#d7mv').textContent=fmt(S.m,1);$('#d7sv').textContent=fmt(S.s,2);$('#d7nv').textContent=num(S.N);
+  var g=setup($('#d7a')),c=g.c,ymax=Math.max(0.45,0.42/S.s),f=frame(g,{x0:-6,x1:6,y0:0,y1:ymax,l:14,b:34,xt:[-6,-4,-2,0,2,4,6].map(function(v){return [v,String(v).replace('-','−')];})});
+  var xs=[],k;for(k=0;k<=300;k++)xs.push(-6+12*k/300);
+  clipBox(c,f,function(){
+    line(c,xs.map(function(x){return [f.X(x),f.Y(phi(x))];}),css('--s2'),2);
+    line(c,xs.map(function(x){return [f.X(x),f.Y(phi((x-S.m)/S.s)/S.s)];}),css('--s1'),2);
+    c.strokeStyle=hexA(css('--s1'),0.5);c.lineWidth=1;S.z.slice(0,300).forEach(function(z){var x=f.X(z);c.beginPath();c.moveTo(x,f.B-1);c.lineTo(x,f.B-9);c.stroke();});});
+  c.font='12px system-ui,sans-serif';c.textBaseline='bottom';c.textAlign='center';
+  c.fillStyle=css('--s2');c.fillText('p',f.X(0)-(Math.abs(S.m)<0.8?14:0),f.Y(phi(0))-3);c.fillStyle=css('--s1');c.fillText('q',cl(f.X(S.m)+(Math.abs(S.m)<0.8?14:0),f.L+8,f.R-8),f.Y(Math.min(ymax*0.97,phi(0)/S.s))-3+(phi(0)/S.s>ymax*0.9?16:0));
+  var ex=klExact(S.m,S.s),v=S.v.slice().sort(function(a,b){return a-b;}),lo=Math.min(v[Math.floor(0.005*(v.length-1))],ex,0)-0.1,hi=Math.max(v[Math.ceil(0.995*(v.length-1))],ex,0)+0.1;
+  if(hi-lo<0.6){var mid=(hi+lo)/2;lo=mid-0.3;hi=mid+0.3;}
+  var nb=S.N<40?12:30,bins=new Array(nb).fill(0),mx=0;S.v.forEach(function(x){var b=Math.floor((x-lo)/(hi-lo)*nb);if(b>=0&&b<nb){bins[b]++;if(bins[b]>mx)mx=bins[b];}});
+  var step=[0.1,0.2,0.5,1,2,5,10].filter(function(s){return (hi-lo)/s<=7;})[0]||10,xt=[];
+  for(var t=Math.ceil(lo/step)*step;t<=hi+1e-9;t+=step)xt.push([t,(Math.abs(t)<1e-9?'0':fmt(t,step<1?1:0))]);
+  var g2=setup($('#d7b')),c2=g2.c,f2=frame(g2,{x0:lo,x1:hi,y0:0,y1:mx*1.12||1,l:14,b:34,xt:xt});
+  c2.fillStyle=hexA(css('--muted'),0.35);bins.forEach(function(n,b){if(!n)return;var xa=f2.X(lo+(hi-lo)*b/nb),xb=f2.X(lo+(hi-lo)*(b+1)/nb);c2.fillRect(xa+0.5,f2.Y(n),xb-xa-1,f2.B-f2.Y(n));});
+  line(c2,[[f2.X(0),f2.T],[f2.X(0),f2.B]],css('--axis'),1.5,[3,3]);
+  line(c2,[[f2.X(ex),f2.T],[f2.X(ex),f2.B]],css('--s2'),2);
+  line(c2,[[f2.X(cl(S.mean,lo,hi)),f2.T],[f2.X(cl(S.mean,lo,hi)),f2.B]],css('--s1'),2);
+  $('#d7out').innerHTML=ro([['정확한 KL(q‖p)',ex.toFixed(4)],['표본 평균(추정값)',sgn(S.mean,4).replace('+','')],['표준오차',isNaN(S.se)?'–':'±'+S.se.toFixed(4)],['음수인 표본',(S.neg*100).toFixed(0)+'%'],['반대 방향 KL(p‖q)',klRev(S.m,S.s).toFixed(4)]]);
+}
+var d7In=onFrame(d7Run);
+['#d7m','#d7s','#d7n'].forEach(function(s){$(s).addEventListener('input',d7In);});
+$('#d7re').addEventListener('click',function(){d7.seed++;d7Run();});
+$('#d7near').addEventListener('click',function(){$('#d7m').value=0.2;$('#d7s').value=1;d7Run();});
+
+/* ══════ 데모 6 · 벤치마크 오차 범위 ══════ */
 function drawD6(){var N=+Math.pow(10,+$("#d6n").value).toPrecision(2),a=+$('#d6a').value/100,b=+$('#d6b').value/100;
   $('#d6nv').textContent=num(N);$('#d6av').textContent=(a*100).toFixed(1)+'%';$('#d6bv').textContent=(b*100).toFixed(1)+'%';
   var sa=Math.sqrt(a*(1-a)/N),sb=Math.sqrt(b*(1-b)/N),sd=Math.sqrt(sa*sa+sb*sb),z=sd>0?Math.abs(a-b)/sd:0;
@@ -604,7 +676,7 @@ function drawD6(){var N=+Math.pow(10,+$("#d6n").value).toPrecision(2),a=+$('#d6a
 }
 ['#d6n','#d6a','#d6b'].forEach(function(s){$(s).addEventListener('input',onFrame(drawD6));});
 
-/* ══════ 데모 6 · 틱택토 롤아웃 ══════ */
+/* ══════ 데모 7 · 틱택토 롤아웃 ══════ */
 var d5={};
 function d5Reset(pi){if(pi!=null)d5.pi=pi;d5.P=PRESETS[d5.pi];d5.n=0;d5.sum=0;d5.cnt=[0,0,0];d5.trace=[];d5.next=1;d5.last=null;d5.r=rng((Math.random()*1e9)|0);
   document.querySelectorAll('[data-d5p]').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.d5p===d5.pi);});drawD5();}
@@ -646,10 +718,12 @@ var QZ=[
   e:'기대 관측 횟수가 0.3번입니다. 추정은 여전히 불편이지만 분산이 너무 커서 실행 하나는 쓸 수 없습니다. 중요도 표본추출이 이 분산을 줄입니다(5절).'},
  {q:'중요도 표본추출에서 q에서 뽑은 표본에 곱하는 가중치는?',o:['q(x)/p(x)','p(x)/q(x)','p(x)·q(x)'],a:1,
   e:'q가 자주 뽑아 준 만큼 깎아야 하므로 p(x)/q(x)입니다. 그래야 기댓값이 원래의 E_p[f]와 같습니다(5절).'},
+ {q:'KL(q‖p)를 몬테카를로로 추정했더니 −0.01이 나왔다. 옳은 해석은?',o:['KL은 0 이상이므로 코드에 버그가 있다','표본별 log q − log p는 음수일 수 있고, 참값이 0에 가깝고 N이 작으면 평균도 음수로 나올 수 있다','p에서 뽑았어야 했다'],a:1,
+  e:'KL ≥ 0은 기댓값의 성질입니다. 추정값은 참값 주위에서 표준오차만큼 흔들리므로 두 분포가 가까우면 음수가 나올 수 있습니다. KL(q‖p)는 q에서 뽑는 것이 맞습니다(6절).'},
  {q:'몬테카를로 롤아웃과 몬테카를로 근사의 관계로 옳은 것은?',o:['이름만 같고 관계없는 방법이다','롤아웃은 표본을 “끝까지 둔 대국 한 판”, 값을 “승패”로 둔 몬테카를로 근사다','롤아웃은 몬테카를로 근사보다 빨리(1/N로) 수렴한다'],a:1,
-  e:'롤아웃 N판의 평균은 “롤아웃 정책끼리 두었을 때 결과의 기댓값”에 대한 표본 평균이고, 똑같이 1/√N으로 수렴합니다(7절).'},
- {q:'데모 6에서 무작위 롤아웃을 100만 판으로 늘리면 평균은 어디로 가는가?',o:['양쪽이 최선으로 둔 결과(미니맥스 값)','무작위로 둔 대국의 기댓값. 미니맥스 값과의 차이는 그대로 남는다','0'],a:1,
-  e:'N을 늘려서 줄어드는 것은 분산뿐입니다. 뽑는 분포(롤아웃 정책)가 최선의 대국과 다르다는 편향은 남습니다. 바둑 AI가 롤아웃 정책을 학습시키고 결국 가치망으로 바꾼 이유입니다(7절).'}
+  e:'롤아웃 N판의 평균은 “롤아웃 정책끼리 두었을 때 결과의 기댓값”에 대한 표본 평균이고, 똑같이 1/√N으로 수렴합니다(8절).'},
+ {q:'데모 7에서 무작위 롤아웃을 100만 판으로 늘리면 평균은 어디로 가는가?',o:['양쪽이 최선으로 둔 결과(미니맥스 값)','무작위로 둔 대국의 기댓값. 미니맥스 값과의 차이는 그대로 남는다','0'],a:1,
+  e:'N을 늘려서 줄어드는 것은 분산뿐입니다. 뽑는 분포(롤아웃 정책)가 최선의 대국과 다르다는 편향은 남습니다. 바둑 AI가 롤아웃 정책을 학습시키고 결국 가치망으로 바꾼 이유입니다(8절).'}
 ];
 (function(){
   var box=$('#quiz'),score=0,done=0;
@@ -668,14 +742,14 @@ var QZ=[
 })();
 
 /* ══════ 테마·초기화 ══════ */
-function drawAll(){drawD1();drawD2();drawD3();drawD4();drawD6();drawD5();}
+function drawAll(){drawD1();drawD2();drawD3();drawD4();drawD7();drawD6();drawD5();}
 var tbtn=$('#themeBtn');
 if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.setAttribute('data-theme','dark');
 function syncBtn(){tbtn.textContent=document.documentElement.getAttribute('data-theme')==='dark'?'◑ 라이트':'◐ 다크';}
 tbtn.addEventListener('click',function(){var d=document.documentElement.getAttribute('data-theme')==='dark';
   document.documentElement.setAttribute('data-theme',d?'light':'dark');cssCache={};syncBtn();drawAll();});
 syncBtn();
-d1Reset();d1Add(200);d2Run();d3Run();d4Run();drawD6();d5Reset(0);
+d1Reset();d1Add(200);d2Run();d3Run();d4Run();d7Run();drawD6();d5Reset(0);
 var rz,lastW=document.documentElement.clientWidth;
 window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){
   var w=document.documentElement.clientWidth;if(w===lastW)return;lastW=w;drawAll();},120);});
